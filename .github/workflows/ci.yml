@@ -1,0 +1,67 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: python3 -m pip install --upgrade pip mpmath pytest
+
+      - name: Run Layer 1 (exact zero-float verifier)
+        run: python3 verify/verify_zero_float.py
+
+      - name: Run Layer 2 (50-digit mpmath cross-check)
+        run: python3 verify/hp_check.py
+
+      - name: Run TeX parity check
+        run: python3 verify/check_tex_parity.py
+
+      - name: Run Layer 3 (pytest -W error)
+        run: pytest -W error -v
+
+      - name: Verify SHA256SUMS
+        run: sha256sum --check SHA256SUMS
+
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build and audit Layer 4 (pure Init-only Lean 4.36.0)
+        run: |
+          cd lean
+          lake build
+          lake env lean AuditAxioms.lean > audit_out.txt
+          cat audit_out.txt
+          python3 - <<'PY'
+          import pathlib, re, sys
+          src = pathlib.Path("FiliformMu.lean").read_text(encoding="utf-8")
+          code = re.sub(r"/-.*?-/", "", src, flags=re.S)
+          code = "\n".join(line.split("--", 1)[0] for line in code.splitlines())
+          for bad in ("sorry", "admit", "native_decide"):
+              if re.search(rf"\b{bad}\b", code):
+                  print(f"FORBIDDEN TOKEN {bad} in FiliformMu.lean")
+                  sys.exit(1)
+          out = pathlib.Path("audit_out.txt").read_text(encoding="utf-8")
+          allowed = {"propext", "Quot.sound"}
+          lines = [l for l in out.splitlines() if "depends on axioms:" in l or "does not depend on any axioms" in l]
+          assert len(lines) == 18, f"Expected 18 audited theorems, got {len(lines)}"
+          for l in lines:
+              if "depends on axioms:" in l:
+                  ax_str = l.split("[", 1)[1].rsplit("]", 1)[0]
+                  axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+                  assert axs <= allowed, f"Unexpected axioms {axs} in: {l}"
+          print("LEAN_AXIOM_AUDIT_PASS: 18 theorems, axioms subset of {propext, Quot.sound}")
+          PY

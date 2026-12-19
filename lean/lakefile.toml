@@ -1,0 +1,11 @@
+name = "FiliformMu"
+defaultTargets = ["FiliformMu", "AuditAxioms"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "FiliformMu"
+
+[[lean_lib]]
+name = "AuditAxioms"

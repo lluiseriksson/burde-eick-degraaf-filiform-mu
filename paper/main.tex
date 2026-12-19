@@ -1,0 +1,600 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[hidelinks,pdftitle={Linear Faithful Representations and Filtered-Deformation Obstructions for the Burde-Eick-de Graaf Filiform Lie Algebras},pdfauthor={Lluis Eriksson}]{hyperref}
+
+\setlength{\textwidth}{15.4cm}
+\setlength{\textheight}{22.8cm}
+\setlength{\oddsidemargin}{0.3cm}
+\setlength{\evensidemargin}{0.3cm}
+\setlength{\topmargin}{-0.3cm}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\fn}{\mathfrak{f}_n}
+\newcommand{\wn}{\mathfrak{w}_n}
+\newcommand{\g}{\mathfrak{g}}
+\newcommand{\nmat}{\mathfrak{n}}
+\newcommand{\gl}{\mathfrak{gl}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\ad}{\operatorname{ad}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+
+\title[Linear Faithful Representations of Burde-Eick-de Graaf Algebras]{Linear Faithful Representations and Filtered-Deformation Obstructions for the Burde-Eick-de Graaf Filiform Lie Algebras}
+\author{Lluis Eriksson}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+For each dimension $n \ge 13$ over a field $K$ of characteristic $0$, Burde, Eick, and de Graaf (\emph{J.\ Algebra} \textbf{322} (2009), 602-612) introduced an explicit filiform nilpotent Lie algebra $\fn$ with second Betti number $b_2(\fn) = 2$, conjectured that its minimal faithful representation dimension satisfies $\mu(\fn) \ge n + 2$, and conjectured from computational bounds up to $n = 20$ that $\mu(\fn)$ grows polynomially in $n$, noting that least-squares fits suggested quadratic or cubic growth. We resolve the polynomial-growth conjecture in sharp linear order by proving that $n \le \mu(\fn) \le n + 15$ for every $n \ge 13$ and every field $K$ of characteristic $0$. Under the rescaling $v_1 = e_1$, $v_k = \frac{1}{6(k-2)!} e_k$ ($2 \le k \le n$), $\fn$ becomes an explicit weight-shift $\Delta = n - 11$ deformation of the truncated positive Witt algebra $\wn = L_1 / L_{n+1}$, perturbing only the $14$ brackets $(v_i, v_j)$ with $2 \le i < j$ and $7 \le i + j \le 11$ (plus three weight-$9$ brackets at shift $2\Delta = 4$ for $n = 13$). Consequently, the cocycle defect of the natural Witt-rail $1$-cocycle $\delta_W$ inside $\Sym^2(\fn^*)$ lands in an $n$-independent finite weight window $a + b \le 12$. Adding an explicit finite-window correction $\eta_n$ yields a $1$-cocycle $\delta_n \in Z^1(\fn, W_n)$ with $\delta_n(v_n) = -v_1^* v_2^*$ in an explicit $(n + 16)$-dimensional submodule $W_n \subset \Sym^2(\fn^*)$, and quotienting by the $2$-dimensional trivial submodule $K(v_1^*)^2 \oplus K(v_2^*)^2 \subset W_n^{\fn}$ gives an explicit faithful nilpotent representation $\bar{\Phi}_n : \fn \hookrightarrow \nmat_{n+15}(K)$ for every $n \ge 13$, strictly improving every computational bound in Table~3 of Burde, Eick, and de Graaf ($43$ to $158$ reduced to $28$ to $35$ for $13 \le n \le 20$) and the sub-exponential general filiform bound of Burde and Moens (2011). In contrast, we show that the unperturbed truncated Witt algebra satisfies $\mu(\wn) = n$ for every $n \ge 3$ and every field $K$ of characteristic $0$. Finally, for every $n \ge 13$, every field $K$ of characteristic $0$, and every non-resonant parameter $\lambda \in K \setminus \{0, -1, \dots, -(n-1)\}$, we prove to all orders in the filtration that $\fn$ admits no $(n + 1)$-dimensional filtered representation $\rho : \fn \to \nmat_{n+1}(K)$ with leading homogeneous part $V_{\lambda, 0}$, via an explicit factored $7 \times 7$ minor eliminating shifts $1 \le s < \Delta$ by conjugation and an explicit $8$-term polynomial left-kernel obstruction at shift $s = \Delta$. Core symbolic polynomial identities over $\ZZ$, $\ZZ[n]$, and $\ZZ[\lambda, s]$ are machine-checked in pure \texttt{Init}-only Lean~4.36.0 (standard axioms $\subseteq \{\mathrm{propext}, \mathrm{Quot.sound}\}$), alongside exact rational verification for $13 \le n \le 25$ (and $3 \le n \le 25$ for $\wn$) and $50$-digit numerical cross-checks for $13 \le n \le 20$ (and $3 \le n \le 20$ for $\wn$).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $\g$ be a finite-dimensional Lie algebra over a field $K$ of characteristic $0$, and let $\mu(\g)$ denote the minimal dimension of a faithful linear representation of $\g$ over $K$. By Ado's theorem, $\mu(\g) < \infty$, and by Birkhoff's refinement \cite{BIR} every nilpotent Lie algebra admits a faithful nilpotent representation of finite dimension $\tilde{\mu}(\g)$. When $\g$ is nilpotent with $Z(\g) \subseteq [\g, \g]$ (in particular, when $\g$ is filiform nilpotent of dimension $n \ge 3$), one has $\mu(\g) = \tilde{\mu}(\g) \ge n$ \cite[Corollaries~2.6 and~2.8]{BM11}.
+
+The invariant $\mu(\g)$ plays a central role in Milnor's problem on left-invariant affine structures on nilpotent Lie groups \cite{MIL,BU7,BU13}: any $n$-dimensional Lie algebra admitting a left-invariant affine structure satisfies $\mu(\g) \le n + 1$, whereas counterexamples to Milnor's conjecture (first constructed by Benoist \cite{BEN} and Burde and Grunewald \cite{BG}) satisfy $\mu(\g) \ge n + 2$. In \cite{BEG}, Burde, Eick, and de Graaf introduced an explicit infinite family of $n$-dimensional filiform nilpotent Lie algebras $\fn$ over any field $K$ of characteristic $0$ for all $n \ge 13$, proved that $b_2(\fn) = 2$ (so $\fn$ admits no affine $2$-cocycle in the sense of \cite{BU13}), and formulated two problems:
+\begin{enumerate}
+  \item \emph{Lower-bound conjecture} (\cite[Conjecture~5.6]{BEG}): $\mu(\fn) \ge n + 2$ for every $n \ge 13$.
+  \item \emph{Polynomial-growth conjecture} (\cite[Abstract, Section~1, Section~6.3]{BEG}): $\mu(\fn)$ grows polynomially in $n$. Computing faithful modules by the \emph{Regular}, \emph{Quotient}, and \emph{Dual} algorithms for $13 \le n \le 20$, Burde, Eick, and de Graaf obtained dimensions $43, 53, 64, 77, 94, 111, 134, 158$ (Table~3 of \cite{BEG}) and wrote that least-squares fits suggested quadratic or cubic growth.
+\end{enumerate}
+On the theoretical side, the sharpest general upper bound for $n$-dimensional filiform nilpotent Lie algebras (which have largest abelian ideal dimension at least $\lceil n/2 \rceil$, attained by $\fn$) is the sub-exponential partition bound of Burde and Moens \cite[Proposition~4.5 and Corollary~4.8]{BM11}:
+\begin{equation}\label{eq:bm-bound}
+  \mu(\fn) \le n - 1 + \sum_{j=0}^{n-2} p_{\lfloor n/2 \rfloor - 1}(j),
+\end{equation}
+where $p_m(j)$ counts partitions of $j$ into parts of size at most $m$. Thus, prior to the present work, no polynomial upper bound on $\mu(\fn)$ was known for $n \ge 13$.
+
+\subsection{Main results}
+
+All results below hold over an arbitrary field $K$ of characteristic $0$. Let $\wn = L_1 / L_{n+1}$ denote the $n$-dimensional truncated positive Witt algebra with basis $v_1, \dots, v_n$ and brackets $[v_i, v_j] = (j - i) v_{i+j}$ for $i + j \le n$ and $0$ otherwise.
+
+\begin{theorem}[Sharp linear upper bound for $\fn$]\label{thm:linear}
+Let $K$ be a field of characteristic $0$ and let $n \ge 13$ be an integer. Then
+\[
+  n \le \mu(\fn) \le n + 15.
+\]
+More precisely, in the Witt-rescaled basis $v_1 = e_1$, $v_k = \frac{1}{6(k-2)!} e_k$ ($2 \le k \le n$), there is an explicit $(n + 16)$-dimensional $\fn$-submodule $W_n \subset \Sym^2(\fn^*)$ containing the $2$-dimensional trivial submodule $K(v_1^*)^2 \oplus K(v_2^*)^2 \subset W_n^{\fn}$ and carrying an explicit closed-form $1$-cocycle $\delta_n \in Z^1(\fn, W_n)$ with $\delta_n(v_n) = -v_1^* v_2^* \notin K(v_1^*)^2 \oplus K(v_2^*)^2$. Passing to the $(n + 14)$-dimensional quotient module $\overline{W}_n = W_n / \Span((v_1^*)^2, (v_2^*)^2)$ produces an explicit faithful nilpotent representation $\bar{\Phi}_n : \fn \hookrightarrow \nmat_{n+15}(K)$ on $\overline{W}_n \oplus K u_0$.
+\end{theorem}
+
+Theorem~\ref{thm:linear} settles the polynomial-growth conjecture of Burde, Eick, and de Graaf \cite{BEG} and establishes sharp linear growth $\mu(\fn) = \Theta(n)$, refuting the empirical quadratic/cubic expectation from Table~3 of \cite{BEG}. Table~\ref{tab:comparison} compares the bound $n + 15$ with Table~3 of \cite{BEG} and the general filiform bound \eqref{eq:bm-bound} of \cite{BM11}.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Comparison of upper bounds on $\mu(\fn)$ for $13 \le n \le 20$: Burde-Moens general filiform bound \eqref{eq:bm-bound} \cite{BM11}, Burde-Eick-de Graaf Table~3 (\emph{Regular} and \emph{Quotient}/\emph{Dual}) \cite{BEG}, and Theorem~\ref{thm:linear} ($\bar{\Phi}_n$).}\label{tab:comparison}
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & BM \eqref{eq:bm-bound} & BEG Regular & BEG Dual/Quot & Thm.~\ref{thm:linear} ($n+15$) & Saving vs.\ BEG Dual \\
+\midrule
+13 & 162 & 85 & 43 & 28 & 15 \\
+14 & 240 & 105 & 53 & 29 & 24 \\
+15 & 312 & 145 & 64 & 30 & 34 \\
+16 & 448 & 185 & 77 & 31 & 46 \\
+17 & 580 & 256 & 94 & 32 & 62 \\
+18 & 812 & 316 & 111 & 33 & 78 \\
+19 & 1043 & 433 & 134 & 34 & 100 \\
+20 & 1429 & 538 & 158 & 35 & 123 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In sharp contrast to the perturbed algebras $\fn$, the unperturbed truncated positive Witt algebra $\wn$ achieves the minimal possible filiform dimension $n$ in every dimension $n \ge 3$.
+
+\begin{theorem}[Exact minimal faithful dimension of $\wn$]\label{thm:witt}
+Let $K$ be a field of characteristic $0$ and let $n \ge 3$ be an integer. Then the truncated positive Witt algebra $\wn = L_1 / L_{n+1}$ satisfies
+\[
+  \mu(\wn) = n.
+\]
+Explicitly, on $K^n$ with standard basis $w_0, \dots, w_{n-1}$ and any $\lambda \in K$, the strictly upper-triangular operators $X_1 = D_1(\lambda)$ and $X_k = S_{k-1} + D_k(\lambda)$ ($2 \le k \le n$), where $(D_k(\lambda))_{i, i+k} = -(i + \lambda)$ and $(S_m)_{i, i+m} = 1$, define a faithful nilpotent representation $\wn \hookrightarrow \nmat_n(K)$ with $X_n = S_{n-1} \neq 0$.
+\end{theorem}
+
+Finally, to explain the obstruction to $(n + 1)$-dimensional representations of $\fn$ coming from filtered deformations of the natural polynomial differential-operator modules $V_{\lambda, 0}$ of $\wn$ (defined on $K^{n+1}$ by $(D_k(\lambda))_{i, i+k} = -(i + \lambda)$ for $0 \le i \le n - k$), we prove the following all-orders rigidity and obstruction theorem.
+
+\begin{theorem}[All-orders filtered-deformation obstruction for $V_{\lambda, 0}$]\label{thm:obstruction}
+Let $K$ be a field of characteristic $0$, let $n \ge 13$ be an integer, and let $\lambda \in K \setminus \{0, -1, \dots, -(n - 1)\}$ be a non-resonant parameter. Then $\fn$ admits no $(n + 1)$-dimensional filtered representation $\rho : \fn \to \nmat_{n+1}(K)$ whose leading homogeneous part is $V_{\lambda, 0}$, i.e., no representation satisfying
+\[
+  \rho(v_k)_{i, j} = 0 \quad (j < i + k), \qquad \rho(v_k)_{i, i+k} = -(i + \lambda) \quad (0 \le i \le n - k)
+\]
+for all $1 \le k \le n$.
+\end{theorem}
+
+The proof of Theorem~\ref{thm:obstruction} is completely elementary and non-linear: by induction on the weight shift $s \in \{1, \dots, \Delta - 1\}$ (where $\Delta = n - 11 \ge 2$), an explicit completely factored $7 \times 7$ minor forces every shift-$s$ term into the $1$-dimensional centralizer gauge of $D_1(\lambda)$, which is removed by $\mathrm{GL}_{n+1}(K)$ conjugation; at $s = \Delta$, an explicit $8$-term polynomial left-kernel vector $w(\lambda, \Delta) \in \ZZ[\lambda, \Delta]^8$ produces the nonvanishing obstruction $1200 \cdot \frac{(n-6)!}{36} \lambda(\lambda+1)(\lambda+2)(\Delta^2 + \Delta + 6) \neq 0$.
+
+\section{Witt-Basis Presentation of \texorpdfstring{$\fn$}{f\_n}}\label{sec:witt-basis}
+
+Recall the definition of $\fn$ from \cite[Section~5]{BEG} over a field $K$ of characteristic $0$ for $n \ge 13$. On a basis $(e_1, \dots, e_n)$, the Lie brackets are
+\begin{align}
+  [e_1, e_i] &= e_{i+1}, \qquad 2 \le i \le n - 1, \label{eq:beg-e1} \\
+  [e_i, e_j] &= \sum_{r=1}^{n} \left( \sum_{\ell=0}^{\lfloor (j-i-1)/2 \rfloor} (-1)^\ell \binom{j - i - \ell - 1}{\ell} \alpha_{i+\ell,\, r - j + i + 2\ell + 1} \right) e_r, \quad 2 \le i < j \le n, \label{eq:beg-eij}
+\end{align}
+where all parameters $\alpha_{k, s}$ vanish except
+\begin{align*}
+  \alpha_{\ell, 2\ell+1} &= \frac{3}{\binom{\ell}{2}\binom{2\ell-1}{\ell-1}}, \qquad 2 \le \ell \le \lfloor (n - 1)/2 \rfloor, \\
+  \alpha_{3, n-4} &= 1, \qquad
+  \alpha_{4, n-2} = \frac{1}{7} + \frac{10}{21}\frac{(n - 7)(n - 8)}{(n - 4)(n - 5)}, \\
+  \alpha_{4, n} &= \begin{cases} \frac{22105}{15246}, & n = 13, \\ 0, & n \ge 14, \end{cases} \\
+  \alpha_{5, n} &= \frac{1}{42} - \frac{70(n - 8)}{11(n - 2)(n - 3)(n - 4)(n - 5)} + \frac{25(n - 6)(n - 7)(n - 8)}{99(n - 2)(n - 3)(n - 4)} \\
+  &\quad + \frac{5(n - 5)(n - 6)}{66(n - 2)(n - 3)} - \frac{65(n - 7)(n - 8)}{1386(n - 4)(n - 5)}.
+\end{align*}
+That \eqref{eq:beg-e1}-\eqref{eq:beg-eij} satisfies the Jacobi identity for every $n \ge 13$ is proved in \cite[Proposition~5.2]{BEG}.
+
+\begin{proposition}[Exact Witt-basis presentation]\label{prop:witt-basis}
+Let $K$ be a field of characteristic $0$, let $n \ge 13$, and set $\Delta = n - 11 \ge 2$. Define the rescaled basis
+\[
+  v_1 = e_1, \qquad v_k = \frac{1}{6(k - 2)!} e_k \quad (2 \le k \le n).
+\]
+Then the Lie brackets of $\fn$ are given for all $1 \le i < j \le n$ by
+\begin{equation}\label{eq:fn-witt}
+  [v_i, v_j] = \mathbf{1}_{i+j \le n}\,(j - i)\, v_{i+j} + \mathbf{1}_{(i, j) \in \mathcal{P}}\, c_{i, j}(n)\, v_{i+j+\Delta} + \mathbf{1}_{n=13,\, (i,j) \in \mathcal{P}_9}\, c^{(2)}_{i, j}\, v_{13},
+\end{equation}
+where $\mathcal{P} = \{(i, j) : 2 \le i < j,\; 7 \le i + j \le 11\}$ has cardinality $14$, $\mathcal{P}_9 = \{(2, 7), (3, 6), (4, 5)\}$, the normalized perturbation coefficients $\tilde{c}_{i, j}(n) := c_{i, j}(n) / (n - 6)!$ are the pure polynomials in $\QQ[n]$ listed in Table~\ref{tab:pert}, and for $n = 13$ the three shift-$2\Delta$ coefficients are $c^{(2)}_{2,7} = \frac{884200}{11}$, $c^{(2)}_{3,6} = -\frac{4421000}{11}$, and $c^{(2)}_{4,5} = \frac{8842000}{11}$.
+\end{proposition}
+
+\begin{table}[ht]
+\centering
+\caption{The $14$ normalized perturbation polynomials $\tilde{c}_{i, j}(n) = c_{i, j}(n) / (n - 6)! \in \QQ[n]$ in Proposition~\ref{prop:witt-basis}. All rational denominators from $\alpha_{4, n-2}$ and $\alpha_{5, n}$ cancel against the rising factorials $(n - 5)\cdots(i + j + n - 13)$.}\label{tab:pert}
+\begin{tabular}{ccl}
+\toprule
+$i + j$ & $(i, j)$ & $\tilde{c}_{i, j}(n) = c_{i, j}(n) / (n - 6)!$ \\
+\midrule
+7 & $(2, 5)$ & $-1/36$ \\
+7 & $(3, 4)$ & $1/12$ \\
+8 & $(2, 6)$ & $-(n - 5)/72$ \\
+8 & $(3, 5)$ & $(n - 5)/36$ \\
+9 & $(2, 7)$ & $-(5n^2 - 39n + 64)/1512$ \\
+9 & $(3, 6)$ & $(2n^2 - 3n - 50)/756$ \\
+9 & $(4, 5)$ & $(13n^2 - 177n + 620)/1512$ \\
+10 & $(2, 8)$ & $-(n - 3)(n^2 - 5n - 4)/2016$ \\
+10 & $(3, 7)$ & $-(n - 3)(n^2 - 33n + 164)/3024$ \\
+10 & $(4, 6)$ & $(n - 3)(13n^2 - 177n + 620)/6048$ \\
+11 & $(2, 9)$ & $-(21n^4 - 110n^3 - 361n^2 + 1586n + 592)/399168$ \\
+11 & $(3, 8)$ & $-(51n^4 - 1210n^3 + 7873n^2 - 13082n - 8896)/399168$ \\
+11 & $(4, 7)$ & $(29n^4 - 374n^3 + 503n^2 + 9314n - 30544)/133056$ \\
+11 & $(5, 6)$ & $(141n^4 - 3454n^3 + 32311n^2 - 138134n + 234560)/399168$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+For $i = 1$ and $2 \le j \le n - 1$, equation \eqref{eq:beg-e1} gives
+\[
+  [v_1, v_j] = \frac{1}{6(j - 2)!} e_{j+1} = \frac{6(j - 1)!}{6(j - 2)!} v_{j+1} = (j - 1) v_{j+1},
+\]
+and $[v_1, v_n] = 0$, matching \eqref{eq:fn-witt}.
+
+Now let $2 \le i < j \le n$. In \eqref{eq:beg-eij}, a term $\alpha_{i+\ell, s}$ with $s = r - j + i + 2\ell + 1$ can be nonzero in exactly three ways:
+\begin{enumerate}
+  \item \emph{Unperturbed terms} $s = 2(i + \ell) + 1$: this forces $r = i + j$ (so $i + j \le n$). Setting
+  \[
+    S(i, j) := \sum_{\ell=0}^{\lfloor (j-i-1)/2 \rfloor} (-1)^\ell \binom{j - i - \ell - 1}{\ell} \alpha_{i+\ell, 2(i+\ell)+1},
+  \]
+  the coefficient of $v_{i+j}$ in $[v_i, v_j]$ is $S(i, j) \cdot \frac{6(i+j-2)!}{36(i-2)!(j-2)!}$. We prove by induction on $d = j - i \ge 1$ that $S(i, j) = F(i, j) := \frac{6(j - i)(i - 2)!(j - 2)!}{(i + j - 2)!}$. For $d = 1$ and $d = 2$, the sum has only $\ell = 0$:
+  \[
+    S(i, i + 1) = S(i, i + 2) = \alpha_{i, 2i+1} = \frac{6(i - 2)!(i - 1)!}{(2i - 1)!} = F(i, i + 1) = F(i, i + 2).
+  \]
+  For $d \ge 3$, Pascal's identity $\binom{d - \ell - 1}{\ell} = \binom{(d-1) - \ell - 1}{\ell} + \binom{(d-2) - (\ell-1) - 1}{\ell - 1}$ (holding at the top index for both odd and even $d$) yields $S(i, j) = S(i, j - 1) - S(i + 1, j - 1)$. By the induction hypothesis and the algebraic identity $(j - 1 - i)(i + j - 2) - (j - i - 2)(i - 1) = (j - i)(j - 2)$, we obtain
+  \[
+    S(i, j) = \frac{6(i - 2)!(j - 3)!}{(i + j - 2)!}\Bigl[(j - 1 - i)(i + j - 2) - (j - i - 2)(i - 1)\Bigr] = F(i, j).
+  \]
+  Multiplying by $\frac{6(i+j-2)!}{36(i-2)!(j-2)!}$ yields $(j - i)$ verbatim.
+
+  \item \emph{Shift-$\Delta$ terms} from $\alpha_{m, n - 10 + 2m}$ ($m \in \{3, 4, 5\}$): setting $i + \ell = m$ and $r - j + i + 2\ell + 1 = n - 10 + 2m$ forces $r = i + j + n - 11 = i + j + \Delta$. The bounds $r \le n$ and $0 \le \ell = m - i \le (j - i - 1)/2$ give $2m + 1 \le i + j \le 11$, hence $7 \le i + j \le 11$, which is precisely the $14$-element set $\mathcal{P}$. The rescaled coefficient of $v_{i+j+\Delta}$ is
+  \[
+    c_{i, j}(n) = \frac{(i + j + n - 13)!}{6(i - 2)!(j - 2)!} \sum_{\substack{0 \le \ell \le \lfloor (j-i-1)/2 \rfloor \\ i+\ell \in \{3,4,5\}}} (-1)^\ell \binom{j - i - \ell - 1}{\ell} \alpha_{i+\ell, n - 10 + 2(i+\ell)}.
+  \]
+  Factoring out $(n - 6)!$ leaves the rising factorial $\prod_{t=1}^{i+j-7} (n - 6 + t)$, which cancels the denominator $(n - 4)(n - 5)$ of $\alpha_{4, n-2}$ whenever $i + j \ge 9$ and the denominator $(n - 2)(n - 3)(n - 4)(n - 5)$ of $\alpha_{5, n}$ whenever $i + j = 11$, yielding the $14$ polynomials in Table~\ref{tab:pert}.
+
+  \item \emph{Shift-$2\Delta$ terms for $n = 13$} from $\alpha_{4, 13} = \frac{22105}{15246}$: setting $i + \ell = 4$ and $r - j + i + 2\ell + 1 = 13$ gives $r = i + j + 4 \le 13$, while $2(4 - i) \le j - i - 1$ gives $i + j \ge 9$. Thus $i + j = 9$, i.e., $(i, j) \in \mathcal{P}_9$ and $r = 13$. Evaluating $(-1)^{4-i}\binom{j-5}{4-i}\alpha_{4,13}\frac{11!}{6(i-2)!(j-2)!}$ gives the three stated rational numbers. \qedhere
+\end{enumerate}
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:linear}: Sharp Linear Upper Bound \texorpdfstring{$\mu(\fn) \le n + 15$}{mu(f\_n) <= n + 15}}\label{sec:thm1}
+
+Let $(v_1^*, \dots, v_n^*)$ be the dual basis of $\fn^*$ corresponding to $(v_1, \dots, v_n)$. The coadjoint action of $\fn$ on $\fn^*$ is $(v_k \cdot \varphi)(x) = -\varphi([v_k, x])$, which extends as a derivation to $\Sym^2(\fn^*)$ via $v_k \cdot (v_a^* v_b^*) = (v_k \cdot v_a^*) v_b^* + v_a^* (v_k \cdot v_b^*)$. Under the unperturbed Witt algebra $\wn$, this action is given for all $1 \le k, m \le n$ by the single uniform formula
+\begin{equation}\label{eq:witt-coad}
+  v_k \cdot_{\wn} v_m^* = \begin{cases} -(m - 2k)\, v_{m-k}^*, & m > k, \\ 0, & m \le k. \end{cases}
+\end{equation}
+Indeed, for $m > k$ the unique basis vector $v_j$ with $[v_k, v_j]_{\wn}$ proportional to $v_m$ is $v_{m-k}$, with bracket $(m - k - k) v_m = (m - 2k) v_m$ (which also vanishes correctly when $m = 2k$). Moreover, in $\fn$ itself, every bracket $[v_i, v_j]$ outputs basis elements of index strictly greater than $\max(i, j)$ and at least $3$; therefore:
+\begin{itemize}
+  \item $v_k \cdot v_1^* = 0$ and $v_k \cdot v_2^* = 0$ for all $1 \le k \le n$, so $(v_1^*)^2$, $v_1^* v_2^*$, and $(v_2^*)^2$ are $\fn$-invariant elements of $\Sym^2(\fn^*)$.
+  \item Every $v_k$ strictly lowers the weight $a + b$ on $\Sym^2(\fn^*)$ by at least $k \ge 1$, so the action of $\fn$ on every finite-dimensional $\fn$-submodule (and every quotient thereof) of $\Sym^2(\fn^*)$ is nilpotent.
+  \item For $n \ge 15$, all perturbation terms in \eqref{eq:fn-witt} land on $v_r$ with $r = i + j + n - 11 \ge n - 4 \ge 11$. Hence for every $1 \le m \le 10$ and every $1 \le k \le n$, the $\fn$-action coincides identically with the pure Witt action: $v_k \cdot v_m^* = v_k \cdot_{\wn} v_m^*$.
+\end{itemize}
+
+\subsection{The Witt-rail \texorpdfstring{$1$-cocycle $\delta_W$}{1-cocycle delta\_W} and its finite-window defect}
+
+Define the $n$-dimensional subspace $R_n := \Span(\{v_1^* v_2^*\} \cup \{v_2^* v_b^* : 2 \le b \le n\}) \subset \Sym^2(\fn^*)$, and define a linear map $\delta_W : \fn \to R_n$ by
+\begin{equation}\label{eq:delta-W}
+  \delta_W(v_k) := A_k\, v_2^* v_{n+1-k}^* \quad (1 \le k \le n - 1), \qquad \delta_W(v_n) := -v_1^* v_2^*,
+\end{equation}
+where $A_k := \frac{n - 2k + 1}{n - 1}$.
+
+\begin{lemma}[Witt-rail $1$-cocycle]\label{lem:witt-rail}
+For every $n \ge 3$ and every field $K$ of characteristic $0$, the subspace $R_n$ is a $\wn$-submodule of $\Sym^2(\wn^*)$ and $\delta_W \in Z^1(\wn, R_n)$ is a $1$-cocycle of $\wn$.
+\end{lemma}
+
+\begin{proof}
+Since $v_2^*$ is $\wn$-invariant, $v_k \cdot_{\wn} (v_2^* v_b^*) = v_2^* (v_k \cdot_{\wn} v_b^*) \in R_n$, so $R_n$ is a $\wn$-submodule. Let $1 \le i < j \le n$.
+\begin{itemize}
+  \item If $i + j < n$, then $n + 1 - j > i$ and $n + 1 - i > j$, so by \eqref{eq:witt-coad} the cocycle identity $v_i \cdot_{\wn} \delta_W(v_j) - v_j \cdot_{\wn} \delta_W(v_i) = (j - i)\delta_W(v_{i+j})$ reduces, after multiplying by $n - 1$, to the polynomial identity
+  \[
+    -(n + 1 - j - 2i)(n - 2j + 1) + (n + 1 - i - 2j)(n - 2i + 1) = (j - i)(n - 2(i + j) + 1),
+  \]
+  which holds identically in $\ZZ[n, i, j]$.
+  \item If $i + j = n$, then $n + 1 - j = i + 1$ and $n + 1 - i = j + 1$, so $v_i \cdot_{\wn} v_{i+1}^* = (i - 1) v_1^*$ and $v_j \cdot_{\wn} v_{j+1}^* = (j - 1) v_1^*$. Multiplying by $n - 1$, the cocycle identity reduces to
+  \[
+    (i - 1)(n - 2j + 1) - (j - 1)(n - 2i + 1) = -(j - i)(n - 1) \qquad (j = n - i),
+  \]
+  which also holds identically.
+  \item If $i + j > n$, then $n + 1 - j \le i$ and $n + 1 - i \le j$ (and if $j = n$, $v_i \cdot_{\wn} (-v_1^* v_2^*) = 0$ and $v_n \cdot_{\wn} (v_2^* v_{n+1-i}^*) = 0$ since $n + 1 - i \le n$), so both sides vanish. \qedhere
+\end{itemize}
+\end{proof}
+
+Now consider $\delta_W$ under the perturbed algebra $\fn$ for $n \ge 15$. Define its $2$-cochain defect
+\[
+  E(i, j) := v_i \cdot \delta_W(v_j) - v_j \cdot \delta_W(v_i) - \delta_W([v_i, v_j]_{\fn}) \qquad (1 \le i < j \le n).
+\]
+By Lemma~\ref{lem:witt-rail}, the unperturbed Witt contributions cancel identically. Every surviving term arises from the shift-$\Delta$ perturbation $c_{a, b}(n) v_{a+b+\Delta}$ ($(a, b) \in \mathcal{P}$, $7 \le a + b \le 11$):
+\begin{itemize}
+  \item A perturbation term in $v_i \cdot (v_2^* v_{n+1-j}^*)$ occurs only when $n + 1 - j = i + r + \Delta$ for some $r \ge 2$ with $\{i, r\} \in \mathcal{P}$, i.e., $r = 12 - i - j \ge 2$ (hence $i + j \le 10$ and $j \le 9$). It contributes $-A_j c_{i, r}(n) v_2^* v_r^*$ (with $c_{i, r} := -c_{r, i}$ if $i > r$).
+  \item Symmetrically, $-v_j \cdot (v_2^* v_{n+1-i}^*)$ contributes $+A_i c_{j, r}(n) v_2^* v_r^*$ when $r = 12 - i - j \ge 2$.
+  \item $-\delta_W(c_{i, j}(n) v_{i+j+\Delta})$ contributes $-c_{i, j}(n) A_{i+j+\Delta} v_2^* v_{12-i-j}^*$ when $7 \le i + j \le 10$, and $+c_{i, j}(n) v_1^* v_2^*$ when $i + j = 11$ (since $i + j + \Delta = n$ and $\delta_W(v_n) = -v_1^* v_2^*$).
+\end{itemize}
+In particular, **$E(i, j) = 0$ whenever $i + j \ge 12$**, and for all $1 \le i < j$ with $i + j \le 11$, $E(i, j)$ is supported solely on $v_2^* v_{12 - i - j}^*$ (for $i + j \le 10$) or $v_1^* v_2^*$ (for $i + j = 11$), lying entirely inside the $n$-independent weight window $a + b \le 12$.
+
+\subsection{Explicit finite-window correction \texorpdfstring{$\eta_n$}{eta\_n} and the submodule \texorpdfstring{$W_n$}{W\_n} for \texorpdfstring{$n \ge 15$}{n >= 15}}
+
+Define the $n$-independent weight-$12$ vector in $\Sym^2(\mathfrak{w}_{10}^*)$:
+\begin{equation}\label{eq:u12}
+  u_{12} := -32\, v_3^* v_9^* + 56\, v_4^* v_8^* + \frac{544}{5}\, v_5^* v_7^* - 137\, (v_6^*)^2,
+\end{equation}
+and let $U_{12} := U(\mathfrak{w}_{10}) \cdot u_{12} \subset \Sym^2(\mathfrak{w}_{10}^*)$ be the cyclic $\mathfrak{w}_{10}$-submodule generated by $u_{12}$.
+
+\begin{lemma}[Structure of $U_{12}$]\label{lem:u12}
+The cyclic $\mathfrak{w}_{10}$-submodule $U_{12} \subset \Sym^2(\mathfrak{w}_{10}^*)$ is supported on pairs $(a, b)$ with $1 \le a \le b \le 9$ and $a + b \le 12$, has dimension $\dim_K U_{12} = 23$, satisfies
+\[
+  \dim_K \bigl((U_{12} + R_{10}) / R_{10}\bigr) = 16,
+\]
+and contains $(v_1^*)^2$ explicitly via $v_2 \cdot_{\wn} (v_8 \cdot_{\wn} u_{12}) = -224\, (v_1^*)^2$.
+\end{lemma}
+
+\begin{proof}
+Since $u_{12}$ involves only $v_3^*, \dots, v_9^*$ and has total weight $12$, the Witt coadjoint action \eqref{eq:witt-coad} strictly lowers indices and weight, so $U_{12}$ is supported on pairs $(a, b)$ with $1 \le a \le b \le 9$ and $a + b \le 12$. Direct computation via \eqref{eq:witt-coad} gives $v_8 \cdot_{\wn} u_{12} = -32 \cdot (-(9 - 16)) v_1^* v_3^* = -224 v_1^* v_3^*$ and $v_2 \cdot_{\wn} (v_1^* v_3^*) = v_1^* (-(3 - 4) v_1^*) = (v_1^*)^2$, whence $v_2 \cdot_{\wn} (v_8 \cdot_{\wn} u_{12}) = -224 (v_1^*)^2$. Exact Gaussian elimination over $\QQ$ on the cyclic span of $u_{12}$ under $v_1, \dots, v_9$ yields $23$ linearly independent homogeneous basis vectors (counts by weight $2, 3, \dots, 12$: $1, 1, 2, 2, 3, 3, 4, 3, 2, 1, 1$), of which $16$ are independent modulo $R_{10} = \Span(\{v_1^* v_2^*\} \cup \{v_2^* v_b^* : 2 \le b \le 10\})$, with pivot pairs $(1, 1), (1, 3), \dots, (1, 9), (3, 3), \dots, (3, 9), (4, 4)$.
+\end{proof}
+
+Now fix $n \ge 15$ and define the rational functions
+\begin{align}
+  P(n) &:= (n - 12)(n^2 - 21n + 116)(n^2 - 12n + 59), \label{eq:Pn} \\
+  Q(n) &:= \frac{(n - 6)!\, P(n)}{57081024\,(n - 1)}, \label{eq:Qn} \\
+  c_{2, 10}(n) &:= -\frac{(n - 6)!\,(1205 n^5 + 830 n^4 - 66914 n^3 - 24750 n^2 + 914949 n - 293096)}{285405120\,(n - 1)}. \label{eq:c210}
+\end{align}
+Note that $4(n^2 - 21n + 116) = (2n - 21)^2 + 23 > 0$ and $n^2 - 12n + 59 = (n - 6)^2 + 23 > 0$, so $P(n) > 0$ and $Q(n) > 0$ for every integer $n \ge 13$. Define a linear map $\eta_n : \fn \to R_n + U_{12}$ by setting $\eta_n(v_1) := 0$,
+\begin{equation}\label{eq:eta-v2}
+  \eta_n(v_2) := c_{2, 10}(n)\, v_2^* v_{10}^* + Q(n)\, u_{12},
+\end{equation}
+defining $\eta_n(v_3), \dots, \eta_n(v_{10})$ recursively by
+\begin{equation}\label{eq:eta-rec}
+  \eta_n(v_{k+1}) := \frac{1}{k - 1}\Bigl(v_1 \cdot_{\wn} \eta_n(v_k) + \mathbf{1}_{2 \le 11 - k \le 9,\, k \neq 11 - k}\, c_{k, 11-k}(n)\, v_2^* v_{11-k}^*\Bigr) \qquad (2 \le k \le 9),
+\end{equation}
+and setting $\eta_n(v_k) := 0$ for all $11 \le k \le n$. The explicit closed-form formulas for $\eta_n(v_2), \dots, \eta_n(v_{10})$ are tabulated in Appendix~\ref{app:certs}.
+
+\begin{proposition}[Closed-form $1$-cocycle for all $n \ge 15$]\label{prop:cocycle-ge15}
+Let $K$ be a field of characteristic $0$ and let $n \ge 15$. Set $W_n := R_n + U_{12} \subset \Sym^2(\fn^*)$ and $\delta_n := \delta_W + \eta_n : \fn \to W_n$. Then:
+\begin{enumerate}
+  \item $W_n$ is an $\fn$-submodule of $\Sym^2(\fn^*)$ of dimension $\dim_K W_n = n + 16$ containing the $2$-dimensional trivial submodule $K(v_1^*)^2 \oplus K(v_2^*)^2 \subset W_n^{\fn}$.
+  \item $\delta_n \in Z^1(\fn, W_n)$ is a $1$-cocycle satisfying $\delta_n(v_n) = -v_1^* v_2^*$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $n \ge 15$, every basis vector $v_a^* v_b^*$ appearing in $U_{12}$ has $a, b \le 9 < 11 \le n - 4$, so $\fn$ acts on $U_{12}$ via the pure Witt action \eqref{eq:witt-coad}; hence $U_{12}$ is an $\fn$-submodule. On $R_n$, any perturbation term in $v_k \cdot (v_2^* v_m^*)$ maps $v_2^* v_m^*$ to a multiple of $v_2^* v_r^* \in R_n$ (since $v_2^*$ is $\fn$-invariant and $r \ge 2$). Thus $W_n = R_n + U_{12}$ is an $\fn$-submodule. Because $R_n \cap \Sym^2(\mathfrak{w}_{10}^*) = R_{10}$ and $\dim_K R_n = n$, Lemma~\ref{lem:u12} yields $\dim_K W_n = \dim_K R_n + \dim_K((U_{12} + R_{10})/R_{10}) = n + 16$. Moreover $(v_1^*)^2 \in U_{12} \subset W_n$ by Lemma~\ref{lem:u12}, $(v_2^*)^2 \in R_n \subset W_n$ by definition, and both are $\fn$-invariant.
+
+For the $1$-cocycle identity $v_i \cdot \delta_n(v_j) - v_j \cdot \delta_n(v_i) = \delta_n([v_i, v_j]_{\fn})$ ($1 \le i < j \le n$), observe first that $\eta_n(v_k)$ is supported on pairs $(a, b)$ with $2 \le a \le b$ and $a + b = 14 - k$ (hence $b \le 10 < n - 4$), so $v_r \cdot \eta_n(v_k) = v_r \cdot_{\wn} \eta_n(v_k)$ for all $r, k$. Moreover, every perturbation term in $[v_i, v_j]_{\fn}$ lands on $v_r$ with $r \ge n - 4 \ge 11$, where $\eta_n(v_r) = 0$. Therefore the cocycle identity for $\delta_n = \delta_W + \eta_n$ is equivalent to
+\begin{equation}\label{eq:eta-cocycle}
+  v_i \cdot_{\wn} \eta_n(v_j) - v_j \cdot_{\wn} \eta_n(v_i) - \mathbf{1}_{i+j \le 10}\,(j - i)\,\eta_n(v_{i+j}) + E(i, j) = 0.
+\end{equation}
+We verify \eqref{eq:eta-cocycle} in two disjoint ranges:
+\begin{itemize}
+  \item \emph{Case $j \ge 12$:} Here $\eta_n(v_j) = 0$, $i + j \ge 13 > 11$ so $E(i, j) = 0$ and $\mathbf{1}_{i+j \le 10} = 0$, and every pair $(a, b)$ in the support of $\eta_n(v_i)$ satisfies $a \le b \le 10 < 12 \le j$, so $v_j \cdot_{\wn} \eta_n(v_i) = 0$ by \eqref{eq:witt-coad}. Thus every term in \eqref{eq:eta-cocycle} vanishes identically.
+  \item \emph{Case $1 \le i < j \le 11$ ($55$ pairs):} After factoring out $(n - 6)!$ and clearing the common denominator $285405120\,(n - 1)$, every coefficient of $\eta_n(v_2), \dots, \eta_n(v_{10})$ and of $E(i, j)$ is an explicit polynomial in $\ZZ[n]$ of degree at most $5$ (and the recursion \eqref{eq:eta-rec} gives $\eta_n(v_{10}) = -c_{2,10}(n) (v_2^*)^2$, whence $v_1 \cdot_{\wn} \eta_n(v_{10}) = 0$, matching $\eta_n(v_{11}) = 0$). All $55$ polynomial equations in $\ZZ[n]$ vanish identically (verified independently in both exact $\QQ[n]$ arithmetic and pure \texttt{Init}-only Lean~4.36.0; see Section~\ref{sec:verify}).
+\end{itemize}
+Finally, since $n \ge 15 > 10$, $\delta_n(v_n) = \delta_W(v_n) + 0 = -v_1^* v_2^*$.
+\end{proof}
+
+\subsection{Explicit certificates for \texorpdfstring{$n = 13$}{n = 13} and \texorpdfstring{$n = 14$}{n = 14}, and completion of Theorem~\ref{thm:linear}}
+
+For $n = 14$ ($\Delta = 3$, $n - 4 = 10$), the pair $v_2^* v_{10}^*$ feels the shift-$3$ perturbation on $(2, 5)$ and $(3, 4)$; for $n = 13$ ($\Delta = 2$, $n - 4 = 9$), both $v_9^*$ and $v_{10}^*$ feel the shift-$2$ perturbation and the three shift-$4$ brackets $\mathcal{P}_9$ enter. Remarkably, the same weight-$12$ vector $Q(n) u_{12}$ persists in both cases, requiring only lower-weight corrections in $V_n := \Span(\{v_2^* v_b^* : 2 \le b \le n\} \cup \{v_a^* v_b^* : 1 \le a \le b,\, a + b \le 12\})$.
+
+\begin{proposition}[Exact cocycles for $n = 13$ and $n = 14$]\label{prop:cocycle-13-14}
+Let $K$ be a field of characteristic $0$ and let $n \in \{13, 14\}$. Define $\delta_n(v_1) := v_2^* v_n^*$, define $\delta_n(v_2)$ by the explicit rational vectors in Appendix~\ref{app:certs} (equations \eqref{eq:cert-13} and \eqref{eq:cert-14}), and define $\delta_n(v_{k+1}) := \frac{1}{k - 1}(v_1 \cdot \delta_n(v_k) - v_k \cdot \delta_n(v_1))$ for $2 \le k \le n - 1$. Then $\delta_n \in Z^1(\fn, W_n)$ is a $1$-cocycle satisfying $\delta_n(v_n) = -v_1^* v_2^*$ into the cyclic $\fn$-submodule $W_n = \langle \delta_n(v_1), \dots, \delta_n(v_n) \rangle_{\fn} \subset V_n$, which has exact dimension $\dim_K W_{13} = 29 = 13 + 16$ and $\dim_K W_{14} = 30 = 14 + 16$ and contains $K(v_1^*)^2 \oplus K(v_2^*)^2 \subset W_n^{\fn}$.
+\end{proposition}
+
+\begin{proof}
+All $\binom{n}{2}$ cocycle equations $v_i \cdot \delta_n(v_j) - v_j \cdot \delta_n(v_i) = \delta_n([v_i, v_j]_{\fn})$, the value $\delta_n(v_n) = -v_1^* v_2^*$, the exact dimensions $\dim_K W_{13} = 29$ and $\dim_K W_{14} = 30$, and membership $(v_1^*)^2, (v_2^*)^2 \in W_n^{\fn}$ are finite exact linear-algebraic identities over $\QQ$ (hence over every field $K$ of characteristic $0$) verified verbatim in \texttt{verify\_zero\_float.py}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:linear}]
+Since $\fn$ is filiform nilpotent of dimension $n \ge 13$, its nilpotency class is $n - 1$, giving $\mu(\fn) \ge n$ \cite[Corollary~2.6]{BM11}. For the upper bound, let $W_n \subset \Sym^2(\fn^*)$ and $\delta_n \in Z^1(\fn, W_n)$ be given by Proposition~\ref{prop:cocycle-ge15} ($n \ge 15$) or Proposition~\ref{prop:cocycle-13-14} ($n \in \{13, 14\}$). Set $I_0 := K(v_1^*)^2 \oplus K(v_2^*)^2 \subset W_n^{\fn}$ and form the quotient $\fn$-module $\overline{W}_n := W_n / I_0$. Since $\dim_K W_n = n + 16$ and $\dim_K I_0 = 2$, we have $\dim_K \overline{W}_n = n + 14$.
+
+Because $I_0$ is a trivial $\fn$-submodule, the composition $\bar{\delta}_n := \pi \circ \delta_n : \fn \to \overline{W}_n$ is a $1$-cocycle in $Z^1(\fn, \overline{W}_n)$. Form the $(n + 15)$-dimensional vector space $\widetilde{W}_n := \overline{W}_n \oplus K u_0$ and define $\bar{\Phi}_n : \fn \to \gl(\widetilde{W}_n)$ by
+\[
+  \bar{\Phi}_n(x)(\bar{w} + \alpha u_0) := x \cdot \bar{w} + \alpha\, \bar{\delta}_n(x) \qquad (x \in \fn,\; \bar{w} \in \overline{W}_n,\; \alpha \in K).
+\]
+The $1$-cocycle identity for $\bar{\delta}_n$ is equivalent to $\bar{\Phi}_n$ being a Lie algebra homomorphism. Because $\fn$ acts strictly weight-loweringly on $\overline{W}_n$ and maps $u_0$ into $\overline{W}_n$, $\bar{\Phi}_n(\fn)$ is strictly upper-triangular in any weight-ascending basis of $\overline{W}_n$ followed by $u_0$, i.e., $\bar{\Phi}_n(\fn) \subseteq \nmat_{n+15}(K)$. Finally, since $\fn$ is nilpotent with $1$-dimensional center $Z(\fn) = K v_n$, every nonzero ideal of $\fn$ contains $v_n$; therefore $\ker \bar{\Phi}_n = \{0\}$ if and only if $\bar{\Phi}_n(v_n) \neq 0$. Since $\delta_n(v_n) = -v_1^* v_2^* \notin I_0$, we have $\bar{\Phi}_n(v_n)(u_0) = -\overline{v_1^* v_2^*} \neq 0$, so $\bar{\Phi}_n$ is faithful. Thus $\mu(\fn) \le n + 15$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:witt}: Exact Minimal Dimension \texorpdfstring{$\mu(\wn) = n$}{mu(w\_n) = n}}\label{sec:thm2}
+
+\begin{proof}[Proof of Theorem~\ref{thm:witt}]
+For every $n \ge 3$, $\wn$ is filiform nilpotent of class $n - 1$ because $[v_1, v_k] = (k - 1) v_{k+1}$ for $2 \le k \le n - 1$, giving $Z(\wn) = K v_n = \gamma_{n-1}(\wn)$. If $\rho : \wn \to \gl_d(\bar{K})$ is any representation of dimension $d \le n - 1$ over an algebraic closure $\bar{K}$, then $\bar{K}^d$ decomposes into generalized weight spaces $V = \bigoplus_\chi V_\chi$ of $\rho(\wn)$, on each of which $\rho(x) - \chi(x) I \in \nmat_{\dim V_\chi}(\bar{K})$ in a common flag basis. Since every commutator cancels the scalar part $\chi(x) I$, we have $\rho(\gamma_r(\wn))|_{V_\chi} \subseteq \gamma_r(\nmat_{\dim V_\chi}(\bar{K}))$. Because $\dim V_\chi \le d \le n - 1$, $\gamma_{n-1}(\nmat_{\dim V_\chi}(\bar{K})) = 0$, so $\rho(v_n) = 0$ and $\rho$ is not faithful. Hence $\mu(\wn) \ge n$.
+
+For the matching upper bound $\mu(\wn) \le n$, fix any $\lambda \in K$ and define $n \times n$ strictly upper-triangular matrices $D_k(\lambda)$ ($1 \le k \le n$) and $S_m$ ($1 \le m \le n - 1$) on $K^n$ by
+\[
+  (D_k(\lambda))_{i, j} := -(i + \lambda)\,\delta_{j, i+k}, \qquad (S_m)_{i, j} := \delta_{j, i+m} \qquad (0 \le i, j \le n - 1),
+\]
+with the convention $D_r(\lambda) = 0$ for $r \ge n$ and $S_m = 0$ for $m \ge n$. Direct matrix multiplication gives, for all $p, q, m \ge 1$:
+\begin{align*}
+  ([D_p(\lambda), D_q(\lambda)])_{i, i+p+q} &= (-(i + \lambda))(-(i + p + \lambda)) - (-(i + \lambda))(-(i + q + \lambda)) \\
+  &= (q - p)(-(i + \lambda)) = (q - p)(D_{p+q}(\lambda))_{i, i+p+q}, \\
+  ([D_p(\lambda), S_m])_{i, i+p+m} &= (-(i + \lambda)) \cdot 1 - 1 \cdot (-(i + m + \lambda)) = m\, (S_{p+m})_{i, i+p+m}, \\
+  [S_p, S_q] &= 0.
+\end{align*}
+Set $X_1 := D_1(\lambda)$ and $X_k := S_{k-1} + D_k(\lambda)$ for $2 \le k \le n$. Then:
+\begin{itemize}
+  \item For $p = 1$ and $2 \le q \le n$:
+  \[
+    [X_1, X_q] = [D_1(\lambda), S_{q-1}] + [D_1(\lambda), D_q(\lambda)] = (q - 1) S_q + (q - 1) D_{q+1}(\lambda),
+  \]
+  which equals $(q - 1) X_{q+1}$ when $q \le n - 1$ and $0$ when $q = n$ (since $S_n = D_{n+1}(\lambda) = 0$ on $K^n$).
+  \item For $2 \le p < q \le n$:
+  \[
+    [X_p, X_q] = [D_p(\lambda), S_{q-1}] - [D_q(\lambda), S_{p-1}] + [D_p(\lambda), D_q(\lambda)] = (q - p)(S_{p+q-1} + D_{p+q}(\lambda)),
+  \]
+  which equals $(q - p) X_{p+q}$ when $p + q \le n$ and $0$ when $p + q \ge n + 1$ (since $p + q - 1 \ge n$ implies $S_{p+q-1} = D_{p+q}(\lambda) = 0$ on $K^n$).
+\end{itemize}
+Thus $v_k \mapsto X_k$ defines a nilpotent representation $\wn \to \nmat_n(K)$. Since $(X_n)_{0, n-1} = (S_{n-1})_{0, n-1} = 1 \neq 0$ and $Z(\wn) = K v_n$, the representation is faithful. Therefore $\mu(\wn) = n$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:obstruction}: All-Orders Obstruction for \texorpdfstring{$V_{\lambda, 0}$}{V\_(lambda, 0)}}\label{sec:thm3}
+
+Let $n \ge 13$, $\Delta = n - 11 \ge 2$, and $\lambda \in K \setminus \{0, -1, \dots, -(n - 1)\}$. Suppose for contradiction that $\rho : \fn \to \nmat_{n+1}(K)$ is a filtered representation with leading homogeneous part $V_{\lambda, 0}$, i.e., $X_k := \rho(v_k)$ satisfies $(X_k)_{i, j} = 0$ for $j < i + k$ and $(X_k)_{i, i+k} = -(i + \lambda) = (D_k(\lambda))_{i, i+k}$ for $0 \le i \le n - k$.
+
+For any $A \in \nmat_{n+1}(K)$ and $m \ge 1$, let $A^{(m)}$ denote the $m$-th superdiagonal of $A$ (viewed as a matrix supported on entries $(i, i + m)$). For any shift $s \ge 1$ and any strictly upper-triangular matrix $G_s$ supported on superdiagonal $s$ with entries $g_i := (G_s)_{i, i+s}$ ($0 \le i \le n - s$), conjugation $X_k \mapsto (I + G_s) X_k (I + G_s)^{-1} = X_k + [G_s, X_k] + O(k + 2s)$ preserves the filtered form and shifts superdiagonal $k + s$ by $[G_s, D_k(\lambda)]$ whenever all intermediate shifts $1, \dots, s - 1$ vanish.
+
+\begin{lemma}[Gauge normalization]\label{lem:gauge}
+Assume $\lambda \in K \setminus \{0, -1, \dots, -(n - 1)\}$ and $1 \le s \le n - 1$.
+\begin{enumerate}
+  \item For every matrix $Z_1^{(1+s)}$ supported on superdiagonal $1 + s$, there exists $G_s$ on superdiagonal $s$ with $[G_s, D_1(\lambda)] = -Z_1^{(1+s)}$.
+  \item The kernel $\ker(\ad D_1(\lambda))$ on superdiagonal $s$ is $1$-dimensional, spanned by $G_s^{\mathrm{cent}}$ with entries
+  \[
+    g_i^{\mathrm{cent}} := \prod_{r=0}^{i-1} \frac{r + s + \lambda}{r + \lambda} \neq 0 \qquad (0 \le i \le n - s).
+  \]
+  Its commutator with $D_2(\lambda)$ on superdiagonal $2 + s$ has nonzero entries
+  \begin{equation}\label{eq:ygauge}
+    y_i^{\mathrm{gauge}} := ([G_s^{\mathrm{cent}}, D_2(\lambda)])_{i, i+2+s} = g_i^{\mathrm{cent}} \cdot \frac{s(i + s + \lambda)}{i + 1 + \lambda} \neq 0 \qquad (0 \le i \le n - 2 - s).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The $(i, i + 1 + s)$ entry of $[G_s, D_1(\lambda)]$ is
+\[
+  g_i (-(i + s + \lambda)) - (-(i + \lambda)) g_{i+1} = (i + \lambda) g_{i+1} - (i + s + \lambda) g_i \qquad (0 \le i \le n - 1 - s).
+\]
+Since $i + \lambda \neq 0$ for all $0 \le i \le n - 1 - s$, setting $g_0 = 0$ solves $[G_s, D_1(\lambda)] = -Z_1^{(1+s)}$ uniquely by forward recursion, proving~(1). Setting the right-hand side to $0$ gives the unique $1$-dimensional kernel spanned by $g_i^{\mathrm{cent}}$ with $g_0^{\mathrm{cent}} = 1$. Since $r + s + \lambda \neq 0$ and $r + \lambda \neq 0$ for all $0 \le r \le n - 1 - s$, every $g_i^{\mathrm{cent}}$ is nonzero. Finally, for $0 \le i \le n - 2 - s$,
+\begin{align*}
+  ([G_s^{\mathrm{cent}}, D_2(\lambda)])_{i, i+2+s} &= -g_i^{\mathrm{cent}}(i + s + \lambda) + (i + \lambda) g_{i+2}^{\mathrm{cent}} \\
+  &= g_i^{\mathrm{cent}}(i + s + \lambda)\left(-1 + \frac{i + 1 + s + \lambda}{i + 1 + \lambda}\right) = g_i^{\mathrm{cent}}\frac{s(i + s + \lambda)}{i + 1 + \lambda},
+\end{align*}
+which is nonzero since $s \ge 1$ and $i + s + \lambda \neq 0$ ($s \le i + s \le n - 2$).
+\end{proof}
+
+Now consider any shift $s \in \{1, \dots, \Delta\}$ at which all lower shifts $1, \dots, s - 1$ have been eliminated and $Z_1^{(1+s)} = 0$ by Lemma~\ref{lem:gauge}(1). Denote $y_i := (X_2)_{i, i+2+s}$ ($0 \le i \le n - 2 - s$) and $Z_k^{(k+s)} := X_k^{(k+s)}$. Since $[v_1, v_k] = (k - 1) v_{k+1}$ holds without perturbation in $\fn$, comparing superdiagonal $k + 1 + s$ gives
+\begin{align}
+  (Z_{k+1}^{(k+1+s)})_{i, i+k+1+s} &= \frac{1}{k - 1}\Bigl(-(i + \lambda)(Z_k^{(k+s)})_{i+1, i+k+1+s} \nonumber \\
+  &\qquad\quad + (i + k + s + \lambda)(Z_k^{(k+s)})_{i, i+k+s}\Bigr) \label{eq:Zk-rec}
+\end{align}
+for $2 \le k \le 6$. Because $s \le \Delta = n - 11$, we have $n - 2 - s \ge 9$, so every $8$-entry window $(y_j, y_{j+1}, \dots, y_{j+7})$ is well-defined for $0 \le j \le n - 9 - s$ (a nonempty range with $n - 9 - s \ge 2$).
+
+For any $j \in \{0, \dots, n - 9 - s\}$, consider the $8$ linear equations (scaled by $60$) extracted from the brackets $[v_2, v_3] = v_5$ at indices $i \in \{j, j + 1, j + 2, j + 3, j + 4\}$ (superdiagonal $5 + s$) and $[v_2, v_5] = 3 v_7 + c_{2,5}(n) v_{7+\Delta}$ at indices $i \in \{j, j + 1, j + 2\}$ (superdiagonal $7 + s$; note that for $n = 13$, $(2, 5) \notin \mathcal{P}_9$ and $7 + 2\Delta = 11 > 7 + \Delta = 9$). Setting $\lambda_j := \lambda + j$, these $8$ equations take the universal matrix form
+\begin{equation}\label{eq:M0-sys}
+  M_0(\lambda_j, s) \begin{pmatrix} y_j \\ \vdots \\ y_{j+7} \end{pmatrix} = \mathbf{1}_{s = \Delta}\, \frac{(n - 6)!}{36}\, b_0(\lambda_j),
+\end{equation}
+where $M_0(\lambda, s)$ is an $8 \times 8$ matrix with entries in $\frac{1}{2}\ZZ[\lambda, s]$ (hence $2 M_0(\lambda, s)$ has entries in $\ZZ[\lambda, s]$) and $b_0(\lambda) = (0, 0, 0, 0, 0, 60\lambda, 60(\lambda+1), 60(\lambda+2))^T$ (using $c_{2, 5}(n) = -\frac{(n-6)!}{36}$ and $(D_{7+\Delta}(\lambda))_{i, i+7+\Delta} = -(i + \lambda)$).
+
+\begin{lemma}[Exact $7 \times 7$ minor and $8$-term left-kernel identity]\label{lem:M0-identities}
+In the polynomial ring $\QQ[\lambda, s]$:
+\begin{enumerate}
+  \item The $7 \times 7$ submatrix $M_0^{(7, 0)}(\lambda, s)$ obtained by deleting row $7$ (0-indexed) and column $0$ of $M_0(\lambda, s)$ satisfies
+  \begin{align}
+    \det M_0^{(7, 0)}(\lambda, s) &= 3600000\, s^2 (s + 1)(s + 2)\, \lambda^2 (\lambda + 1)(\lambda + 2)(\lambda + 3)(\lambda + 4)^2 \nonumber \\
+    &\quad \times (\lambda + 5)(\lambda + 6)(\lambda + 7)(\lambda + 8)^2 (\lambda + 9) \nonumber \\
+    &\quad \times (\lambda + s)(\lambda + s + 2)(\lambda + s + 3)(\lambda + s + 4). \label{eq:det7}
+  \end{align}
+  \item Let $w(\lambda, s) = (w_0, \dots, w_7)^T \in \ZZ[\lambda, s]^8$ be the explicit $8$-term polynomial vector listed in Appendix~\ref{app:certs}, equation \eqref{eq:w-vec}. Then
+  \begin{equation}\label{eq:w-identities}
+    w(\lambda, s)^T M_0(\lambda, s) = 0, \qquad w(\lambda, s)^T b_0(\lambda) = 1200\, \lambda(\lambda + 1)(\lambda + 2)(s^2 + s + 6).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Both \eqref{eq:det7} and \eqref{eq:w-identities} are finite polynomial identities in $\QQ[\lambda, s]$. Clearing the factor $1/2$ by considering $2 M_0(\lambda, s) \in \ZZ[\lambda, s]^{8 \times 8}$, all $8$ columns of $w(\lambda, s)^T (2 M_0(\lambda, s)) = 0$, the dot product $w(\lambda, s)^T (2 b_0(\lambda)) = 2400 \lambda(\lambda+1)(\lambda+2)(s^2+s+6)$, the adjugate identity $(2 M_0^{(7, 0)}) \cdot \adj(2 M_0^{(7, 0)}) = (128 \det M_0^{(7, 0)}) I_7$, and the factorization \eqref{eq:det7} are verified identically over $\ZZ[\lambda, s]$ both in \texttt{verify\_zero\_float.py} and in pure \texttt{Init}-only Lean~4.36.0 (Section~\ref{sec:verify}).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:obstruction}]
+We prove by induction on $s \in \{1, \dots, \Delta - 1\}$ that $\rho$ is $\mathrm{GL}_{n+1}(K)$-conjugate to a filtered representation with $X_k^{(k+r)} = 0$ for all $1 \le r \le s$ and all $1 \le k \le n$. Assume this holds for all shifts $< s$. By Lemma~\ref{lem:gauge}(1), after conjugating by $I + G_s$ we have $X_1^{(1+s)} = 0$. Since $s < \Delta$, the right-hand side of \eqref{eq:M0-sys} vanishes for every $j \in \{0, \dots, n - 9 - s\}$, so
+\[
+  M_0(\lambda + j, s)(y_j, \dots, y_{j+7})^T = 0 \qquad (0 \le j \le n - 9 - s).
+\]
+For every such $j$, every linear factor $(\lambda + j + r)$ in \eqref{eq:det7} satisfies $0 \le j + r \le (n - 9 - s) + 9 = n - s \le n - 1$, and every factor $(\lambda + j + s + r)$ satisfies $0 \le j + s + r \le (n - 9 - s) + s + 4 = n - 5 \le n - 1$. Since $\lambda \notin \{0, -1, \dots, -(n - 1)\}$ and $s \ge 1$, Lemma~\ref{lem:M0-identities}(1) implies $\det M_0^{(7, 0)}(\lambda + j, s) \neq 0$, whence $\rank M_0(\lambda + j, s) \ge 7$. On the other hand, conjugating $D_k(\lambda)$ by $I + \varepsilon G_s^{\mathrm{cent}}$ leaves $D_1(\lambda)$ invariant and preserves the Witt relations to first order in $\varepsilon$, so the restriction $(y_j^{\mathrm{gauge}}, \dots, y_{j+7}^{\mathrm{gauge}})^T$ of \eqref{eq:ygauge} is a nonzero vector in $\ker M_0(\lambda + j, s)$ (also verified directly in Lean~4 as $2 M_0 v_{\mathrm{gauge}} = 0$). Therefore $\dim_K \ker M_0(\lambda + j, s) = 1$, so there exists a scalar $c_j \in K$ with $y_{j+m} = c_j y_{j+m}^{\mathrm{gauge}}$ for $0 \le m \le 7$. Because adjacent windows overlap in $7$ indices and every $y_i^{\mathrm{gauge}} \neq 0$ by Lemma~\ref{lem:gauge}(2), we obtain $c_0 = c_1 = \dots = c_{n-9-s} =: c$. Conjugating by $I - c G_s^{\mathrm{cent}}$ preserves $X_1^{(1+s)} = 0$ and kills $X_2^{(2+s)} = 0$; by \eqref{eq:Zk-rec}, $X_k^{(k+s)} = 0$ for all $1 \le k \le n$, completing the induction.
+
+Now pass to shift $s = \Delta = n - 11 \ge 2$. Conjugating by $I + G_\Delta$ via Lemma~\ref{lem:gauge}(1) sets $X_1^{(1+\Delta)} = 0$. At $j = 0$, equation \eqref{eq:M0-sys} reads
+\[
+  M_0(\lambda, \Delta)(y_0, \dots, y_7)^T = \frac{(n - 6)!}{36}\, b_0(\lambda).
+\]
+Left-multiplying by $w(\lambda, \Delta)^T$ and applying Lemma~\ref{lem:M0-identities}(2) gives
+\[
+  0 = w(\lambda, \Delta)^T M_0(\lambda, \Delta)(y_0, \dots, y_7)^T = 1200 \cdot \frac{(n - 6)!}{36}\, \lambda(\lambda + 1)(\lambda + 2)(\Delta^2 + \Delta + 6).
+\]
+However, $(n - 6)! > 0$, $\lambda \notin \{0, -1, -2\}$ (since $\lambda \notin \{0, -1, \dots, -(n - 1)\}$ and $n \ge 13$), and $4(\Delta^2 + \Delta + 6) = (2\Delta + 1)^2 + 23 > 0$, so the right-hand side is nonzero in $K$ ($\operatorname{char} K = 0$). This contradiction completes the proof.
+\end{proof}
+
+\section{Computational Verification and Lean~4 Formalization}\label{sec:verify}
+
+All algebraic claims in this paper are backed by four independent verification layers in the accompanying MIT-licensed repository:
+\begin{enumerate}
+  \item \emph{Exact zero-float Python verification} (\texttt{verify/verify\_zero\_float.py}, AST-checked with $0$ \texttt{float} calls, $0$ \texttt{float} literals, and $0$ floating-point library imports): verifies the Jacobi identity of $\fn$ and Proposition~\ref{prop:witt-basis} for all $13 \le n \le 25$; verifies all $55$ symbolic $\QQ[n]$ cocycle equations and $\eta_n(v_{11}) = 0$ for all $n \ge 15$ (Proposition~\ref{prop:cocycle-ge15}); computes the exact $23$-dimensional $U_{12}$ basis and $16$-dimensional quotient modulo $R_{10}$ (Lemma~\ref{lem:u12}); constructs and checks the full $(n + 15) \times (n + 15)$ strictly upper-triangular faithful Lie homomorphism $\bar{\Phi}_n : \fn \hookrightarrow \nmat_{n+15}(\QQ)$ for every $13 \le n \le 25$ (Theorem~\ref{thm:linear}, including Proposition~\ref{prop:cocycle-13-14}); verifies the faithful $n \times n$ nilpotent representation of $\wn$ for all $3 \le n \le 25$ (Theorem~\ref{thm:witt}); and verifies all bivariate $\QQ[\lambda, s]$ polynomial identities of Lemma~\ref{lem:M0-identities} and the gauge kernel $M_0 v_{\mathrm{gauge}} = 0$ (Theorem~\ref{thm:obstruction}).
+  \item \emph{High-precision $50$-digit cross-check} (\texttt{verify/hp\_check.py}, \texttt{mpmath} at \texttt{mp.dps = 50}): independently checks the matrix commutator residuals of $\bar{\Phi}_n$ for $13 \le n \le 20$ (maximum relative residual $< 10^{-40}$), the $\wn$ representation for $3 \le n \le 20$ at $\lambda = \pi$ (maximum residual $< 10^{-48}$), and the Theorem~\ref{thm:obstruction} identities at irrational and integer $(\lambda, s)$ (maximum relative residual $< 10^{-46}$).
+  \item \emph{Adversarial test suite} (\texttt{tests/test\_all.py}, \texttt{pytest -W error}): checks all main invariants together with negative controls verifying that perturbing a single bracket breaks Jacobi, perturbing a single cocycle coefficient breaks $Z^1(\fn, W_n)$, perturbing $w_0$ breaks $w^T M_0 = 0$, and $\gamma_{n-1}(\nmat_{n-1}(\QQ)) = 0$.
+  \item \emph{Pure \texttt{Init}-only Lean~4.36.0 formalization}: the files \path{lean/FiliformMu.lean} and \path{lean/AuditAxioms.lean} build with warnings treated as errors, contain no \texttt{sorry}, \texttt{admit}, or \texttt{native\_decide}, and prove $18$ audited theorems using only standard axioms $\subseteq \{\mathrm{propext}, \mathrm{Quot.sound}\}$ (avoiding \texttt{Classical.choice}). Table~\ref{tab:lean} records the exact coverage of the Lean formalization versus the exact rational Python verifier.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Exact verification coverage across Lean~4.36.0 (\texttt{FiliformMu.lean}, standard axioms $\subseteq \{\mathrm{propext}, \mathrm{Quot.sound}\}$) and exact rational Python (\texttt{verify\_zero\_float.py}).}\label{tab:lean}
+\begin{tabular}{@{}l p{6.4cm} p{5.8cm}@{}}
+\toprule
+Result & Formalized in Lean~4.36.0 & Verified in \texttt{verify\_zero\_float.py} \\
+\midrule
+Prop.~\ref{prop:witt-basis} & Pascal identity (\texttt{pascal\_witt\_recurrence}) & Jacobi \& Witt equivalence, $13 \le n \le 25$ \\
+Lemma~\ref{lem:witt-rail} & Bulk \& boundary cocycle for all $n \in \ZZ$ & Full cocycle for $13 \le n \le 25$ \\
+Lemma~\ref{lem:u12} & $v_2 \cdot (v_8 \cdot u_{12}) = -224(v_1^*)^2$ & Exact $\dim U_{12} = 23$, mod $R_{10}$ dim $16$ \\
+Prop.~\ref{prop:cocycle-ge15} & All $55$ $\ZZ[n]$ cocycle eqs, $\eta_n(v_{11})=0$, $P(n)>0$ & All $55$ $\QQ[n]$ eqs + $\bar{\Phi}_n$ ($15 \le n \le 25$) \\
+Prop.~\ref{prop:cocycle-13-14} & (verified over $\QQ$) & Full exact $\bar{\Phi}_{13}, \bar{\Phi}_{14}$ ($28, 29$ dims) \\
+Thm.~\ref{thm:witt} & All $3$ commutator identities ($\forall i, p, q, \lambda \in \ZZ$) & Full $n \times n$ reps, $3 \le n \le 25$ \\
+Thm.~\ref{thm:obstruction} & $w^T M_0 = 0$, $w^T b_0$, $s^2+s+6>0$, $M_0 v_{\mathrm{gauge}}=0$, $(2 M_0^{(7,0)})\adj = (128\det M_0^{(7,0)}) I_7$, $\det$ factorization & All $\QQ[\lambda, s]$ identities \& exact $\det M_0^{(7,0)}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}\label{sec:conclusion}
+
+Over any field $K$ of characteristic $0$, the Witt-basis rescaling of Proposition~\ref{prop:witt-basis} reveals that the Burde-Eick-de Graaf filiform algebras $\fn$ ($n \ge 13$) are weight-shift $\Delta = n - 11$ perturbations of the truncated positive Witt algebra $\wn$ supported on a fixed $14$-pair window. Exploiting this window yields three concrete results:
+\begin{enumerate}
+  \item $n \le \mu(\fn) \le n + 15$ for every $n \ge 13$, via the explicit faithful nilpotent representation $\bar{\Phi}_n : \fn \hookrightarrow \nmat_{n+15}(K)$ on $\overline{W}_n \oplus K u_0$ (Theorem~\ref{thm:linear}), settling the polynomial-growth conjecture of \cite{BEG} in linear order and improving every entry of Table~3 of \cite{BEG} and the sub-exponential bound of \cite{BM11}.
+  \item $\mu(\wn) = n$ for every $n \ge 3$, via the explicit representation $X_1 = D_1(\lambda)$, $X_k = S_{k-1} + D_k(\lambda)$ (Theorem~\ref{thm:witt}).
+  \item For every $n \ge 13$ and every non-resonant $\lambda \in K \setminus \{0, -1, \dots, -(n - 1)\}$, $\fn$ admits no $(n + 1)$-dimensional filtered representation $\rho : \fn \to \nmat_{n+1}(K)$ with leading homogeneous part $V_{\lambda, 0}$ (Theorem~\ref{thm:obstruction}).
+\end{enumerate}
+The symbolic polynomial cores of Proposition~\ref{prop:witt-basis} and Theorems~\ref{thm:linear}, \ref{thm:witt}, and~\ref{thm:obstruction} are machine-verified in pure \texttt{Init}-only Lean~4.36.0 (standard axioms $\subseteq \{\mathrm{propext}, \mathrm{Quot.sound}\}$), complemented by exact rational matrix verification for $13 \le n \le 25$ ($3 \le n \le 25$ for $\wn$) and $50$-digit numerical cross-checks for $13 \le n \le 20$ ($3 \le n \le 20$ for $\wn$).
+
+\appendix
+\section{Explicit Certificates and Reproducibility Protocol}\label{app:certs}
+
+\subsection{Explicit closed-form \texorpdfstring{$\eta_n(v_2), \dots, \eta_n(v_{10})$}{eta\_n(v\_2), ..., eta\_n(v\_10)} for all \texorpdfstring{$n \ge 15$}{n >= 15}}
+
+For $2 \le k \le 10$, write $\eta_n(v_k) = r_k(n)\, v_2^* v_{12-k}^* + Q(n)\, u^{(k)}$, where $Q(n)$ is given by \eqref{eq:Qn}. The $n$-independent non-rail vectors $u^{(k)}$ are:
+\begin{align*}
+  u^{(2)} &= -32\, v_3^* v_9^* + 56\, v_4^* v_8^* + \frac{544}{5}\, v_5^* v_7^* - 137\, (v_6^*)^2, \\
+  u^{(3)} &= 112\, v_3^* v_8^* - \frac{3312}{5}\, v_4^* v_7^* + 552\, v_5^* v_6^*, \\
+  u^{(4)} &= \frac{1632}{5}\, v_3^* v_7^* + 828\, v_4^* v_6^* - 1104\, (v_5^*)^2, \\
+  u^{(5)} &= -1096\, v_3^* v_6^* + 1104\, v_4^* v_5^*, \\
+  u^{(6)} &= 544\, v_3^* v_5^* - 828\, (v_4^*)^2, \\
+  u^{(7)} &= 336\, v_3^* v_4^*, \qquad u^{(8)} = -112\, (v_3^*)^2, \qquad u^{(9)} = u^{(10)} = 0.
+\end{align*}
+The nine rail coefficients $r_k(n) / (n - 6)!$ are:
+\begin{align*}
+  \frac{r_2(n)}{(n-6)!} &= -\frac{1205 n^5 + 830 n^4 - 66914 n^3 - 24750 n^2 + 914949 n - 293096}{285405120\,(n - 1)}, \\
+  \frac{r_3(n)}{(n-6)!} &= -\frac{5215 n^5 - 93105 n^4 + 224167 n^3 + 2830905 n^2 - 14176862 n + 15061968}{285405120\,(n - 1)}, \\
+  \frac{r_4(n)}{(n-6)!} &= -\frac{5 n^5 - 2645 n^4 + 51789 n^3 - 376365 n^2 + 1189846 n - 1394854}{5488560\,(n - 1)}, \\
+  \frac{r_5(n)}{(n-6)!} &= \frac{20711 n^5 - 538745 n^4 + 5565399 n^3 - 28623375 n^2 + 74347210 n - 78548224}{285405120\,(n - 1)}, \\
+  \frac{r_6(n)}{(n-6)!} &= \frac{137\,(n - 12)(n^2 - 21n + 116)(n^2 - 12n + 59)}{57081024\,(n - 1)}, \\
+  \frac{r_7(n)}{(n-6)!} &= -\frac{1635 n^5 - 43325 n^4 + 462547 n^3 - 2526315 n^2 + 7326578 n - 9478912}{21954240\,(n - 1)}, \\
+  \frac{r_8(n)}{(n-6)!} &= -\frac{5 n^5 + 31235 n^4 - 615647 n^3 + 4349895 n^2 - 12778878 n + 12384142}{71351280\,(n - 1)}, \\
+  \frac{r_9(n)}{(n-6)!} &= \frac{5375 n^5 - 100305 n^4 + 355847 n^3 + 1590105 n^2 - 8030302 n + 1921488}{285405120\,(n - 1)}, \\
+  \frac{r_{10}(n)}{(n-6)!} &= \frac{1205 n^5 + 830 n^4 - 66914 n^3 - 24750 n^2 + 914949 n - 293096}{285405120\,(n - 1)}.
+\end{align*}
+
+\subsection{Explicit exact rational certificates for \texorpdfstring{$n = 13$}{n = 13} and \texorpdfstring{$n = 14$}{n = 14}}
+
+In Proposition~\ref{prop:cocycle-13-14}, $\delta_n(v_1) = v_2^* v_n^*$ and $\delta_n(v_2)$ is given by:
+\begin{align}
+  \delta_{13}(v_2) &= \frac{5}{6} v_2^* v_{12}^* - \frac{2302237}{4719} v_2^* v_{10}^* + \frac{695384100}{17303} v_2^* v_8^*
+    - \frac{320}{1573} v_3^* v_9^* + \frac{560}{1573} v_4^* v_8^* + \frac{1088}{1573} v_5^* v_7^* \nonumber \\
+  &\quad - \frac{1370}{1573} (v_6^*)^2 + \frac{134400}{17303} v_3^* v_7^* - \frac{168000}{17303} v_4^* v_6^* + \frac{112000}{17303} (v_5^*)^2, \label{eq:cert-13} \\
+  \delta_{14}(v_2) &= \frac{11}{13} v_2^* v_{13}^* - \frac{336010916}{61347} v_2^* v_{10}^* + \frac{53761746560}{61347} v_2^* v_7^*
+    - \frac{111360}{20449} v_3^* v_9^* + \frac{194880}{20449} v_4^* v_8^* \nonumber \\
+  &\quad + \frac{378624}{20449} v_5^* v_7^* - \frac{476760}{20449} (v_6^*)^2. \label{eq:cert-14}
+\end{align}
+Note that in both \eqref{eq:cert-13} and \eqref{eq:cert-14}, the weight-$12$ non-rail part equals $Q(n) u_{12}$ verbatim, since $Q(13) = \frac{10}{1573}$ and $Q(14) = \frac{3480}{20449}$.
+
+\subsection{Explicit \texorpdfstring{$8$-term left-kernel vector $w(\lambda, s)$}{8-term left-kernel vector w(lambda, s)} in Lemma~\ref{lem:M0-identities}}
+
+The primitive polynomial vector $w(\lambda, s) = (w_0, \dots, w_7)^T \in \ZZ[\lambda, s]^8$ satisfying \eqref{eq:w-identities} is:
+\begin{align}
+  w_0 &= -(\lambda+1)(\lambda+2)(\lambda+s+1)(\lambda+s+5)(3s^2+6\lambda s+31s+3\lambda^2+31\lambda+86), \nonumber \\
+  w_1 &= \lambda(\lambda+2)(\lambda+s+6)\bigl(12\lambda s^2+21s^2+24\lambda^2 s+155\lambda s+224s \nonumber \\
+      &\qquad +12\lambda^3+134\lambda^2+519\lambda+655\bigr), \nonumber \\
+  w_2 &= -\lambda(\lambda+1)\bigl(18\lambda^2 s^2+101\lambda s^2+166s^2+36\lambda^3 s+425\lambda^2 s+1658\lambda s+2276s \nonumber \\
+      &\qquad +18\lambda^4+324\lambda^3+2207\lambda^2+6741\lambda+7990\bigr), \nonumber \\
+  w_3 &= \lambda(\lambda+1)(\lambda+2)(12\lambda^2 s+103\lambda s+250s+12\lambda^3+190\lambda^2+1023\lambda+1910), \label{eq:w-vec} \\
+  w_4 &= -\lambda(\lambda+1)(\lambda+2)(\lambda+8)(3\lambda^2+23\lambda+50), \nonumber \\
+  w_5 &= 20(\lambda+1)(\lambda+2)(\lambda+s+1)(\lambda+s+5), \nonumber \\
+  w_6 &= -20\lambda(\lambda+2)(2\lambda s+5s+2\lambda^2+18\lambda+31), \nonumber \\
+  w_7 &= 20\lambda(\lambda+1)(\lambda+4)(\lambda+8). \nonumber
+\end{align}
+
+\subsection{Reproducibility protocol}
+
+All artifacts are archived in the public MIT repository \url{https://github.com/lluiseriksson/burde-eick-degraaf-filiform-mu} with LF-normalized checksums in \texttt{SHA256SUMS}. From the repository root on Linux with Python~3.12+ (\texttt{mpmath}, \texttt{pytest}) and Lean~4.36.0 (\texttt{elan}), execute:
+\begin{verbatim}
+python3 verify/verify_zero_float.py
+python3 verify/hp_check.py
+python3 verify/check_tex_parity.py
+pytest -W error -v
+(cd lean && lake build && lake env lean AuditAxioms.lean)
+sha256sum -c SHA256SUMS
+\end{verbatim}
+Each command exits with status $0$, printing the tokens \texttt{ZERO\_FLOAT\_ALL\_PASS}, \texttt{HP\_ALL\_PASS}, and \texttt{TEX\_PARITY\_ALL\_PASS}, along with $10$ passed pytest cases, $18$ audited Lean~4 theorems with axioms $\subseteq \{\mathrm{propext}, \mathrm{Quot.sound}\}$, and verified SHA-256 digests.
+
+\begin{thebibliography}{9}
+
+\bibitem{BEN}
+Y.~Benoist, \emph{Une nilvari\'et\'e non affine}, J.\ Differential Geom.\ \textbf{41} (1995), no.~1, 21-52.
+
+\bibitem{BIR}
+G.~Birkhoff, \emph{Representability of Lie algebras and Lie groups by matrices}, Ann.\ of Math.\ (2) \textbf{38} (1937), no.~2, 526-532.
+
+\bibitem{BU7}
+D.~Burde, \emph{A refinement of Ado's theorem}, Arch.\ Math.\ (Basel) \textbf{70} (1998), no.~2, 118-127.
+
+\bibitem{BU13}
+D.~Burde, \emph{Affine cohomology classes for filiform Lie algebras}, Contemp.\ Math.\ \textbf{262} (2000), 159-170.
+
+\bibitem{BEG}
+D.~Burde, B.~Eick, and W.~A.~de Graaf, \emph{Computing faithful representations for nilpotent Lie algebras}, J.\ Algebra \textbf{322} (2009), no.~3, 602-612.
+
+\bibitem{BG}
+D.~Burde and F.~Grunewald, \emph{Modules for certain Lie algebras of maximal class}, J.\ Pure Appl.\ Algebra \textbf{99} (1995), no.~3, 239-254.
+
+\bibitem{BM11}
+D.~Burde and W.~A.~Moens, \emph{Faithful Lie algebra modules and quotients of the universal enveloping algebra}, J.\ Algebra \textbf{325} (2011), no.~1, 440-460.
+
+\bibitem{MIL}
+J.~Milnor, \emph{On fundamental groups of complete affinely flat manifolds}, Adv.\ Math.\ \textbf{25} (1977), no.~2, 178-187.
+
+\end{thebibliography}
+
+\end{document}
